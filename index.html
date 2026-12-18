@@ -2,102 +2,155 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="DualRes combines two spectral views and oscillatory memory to identify machine faults from vibration. Watch the architecture animation and explore the gearbox benchmark.">
-<meta property="og:title" content="DualRes · When Labels Are Scarce">
-<meta property="og:description" content="An oscillatory state space model for vibration diagnosis. Explore the architecture and the MCC5 results.">
-<meta property="og:image" content="https://mainakmallick.github.io/DualRes/cover.png">
-<meta property="og:url" content="https://mainakmallick.github.io/DualRes/">
-<meta name="theme-color" content="#f8fafc">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DualRes | When Labels Are Scarce</title>
+<meta name="author" content="Mainak Mallick, Seung-Kyum Choi">
+<meta name="description" content="DualRes uses two spectral views and oscillatory memory to identify faults from machine vibration. Read the paper, watch the model animation and compare 12 methods.">
+<meta name="citation_title" content="When Labels Are Scarce: An Oscillatory State Space Model for Vibration Diagnosis">
+<meta name="citation_author" content="Mallick, Mainak">
+<meta name="citation_author" content="Choi, Seung-Kyum">
+<meta name="citation_publication_date" content="2026/09/23">
+<meta name="citation_arxiv_id" content="2609.27411">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2609.27411">
+<meta property="og:title" content="When Labels Are Scarce · DualRes">
+<meta property="og:description" content="An Oscillatory State Space Model for Vibration Diagnosis. Mainak Mallick and Seung-Kyum Choi, Georgia Institute of Technology.">
+<meta property="og:image" content="https://mainakmallick.github.io/DualRes/wide.png">
+<meta property="og:url" content="https://mainakmallick.github.io/DualRes/">
+<link rel="canonical" href="https://mainakmallick.github.io/DualRes/">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script defer src="page.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="page.js?v=2" defer></script>
 </head>
-<body id="top">
-<svg class="defs" aria-hidden="true"><symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8 Q6 3 7.7 4 L20 11 Q21.7 12 20 13 L7.7 20 Q6 21 6 19.2Z" fill="currentColor"/></symbol>
-<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
-<header><div class="wrap nav">
-<a href="#top" class="brand"><img alt="" width="44" height="38" src="mark.svg">DualRes</a>
-<nav aria-label="Main"><a href="#architecture">Architecture</a><a href="#results">Benchmarks</a><a class="gh" href="https://github.com/MainakMallick/DualRes">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a></nav>
-</div></header>
-<main>
-<section class="wrap hero" aria-labelledby="title">
-<div class="intro">
-<h1 id="title">When Labels<br>Are Scarce</h1>
-<p class="subtitle">An Oscillatory State Space Model for Vibration Diagnosis</p>
-<p class="summary">A short vibration signal can contain both a sudden impact and two closely spaced frequencies. DualRes uses two time scales to detect these patterns and learns how long to retain them.</p>
-<div class="actions"><a class="primary" href="dualres.mp4" data-watch="0"><svg aria-hidden="true"><use href="#play"/></svg>Watch video <span>1:25</span></a>
-<a class="second" href="#results">Explore results <span aria-hidden="true">↓</span></a></div>
-</div>
-<figure id="model">
-<div class="fig-header"><div class="overline" id="diagram-title">DualRes architecture</div>
-<button type="button" class="motion" aria-controls="art" aria-label="Pause animation" title="Pause animation"><span aria-hidden="true">Ⅱ</span></button></div>
-<svg id="art" aria-labelledby="diagram-title desc" viewBox="0 0 540 460" role="img">
-<desc id="desc">A simulated vibration clip enters two spectral analysis paths. DualRes combines 32 features from each path, updates eight states per channel, and uses a gated readout, pooling and classification.</desc>
-<defs>
-<pattern id="grid" width="32" height="20" patternUnits="userSpaceOnUse"><path d="M32 0H0V20" fill="none" stroke="#cfdae4" stroke-width="1.1"/></pattern>
-<marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#56748d"/></marker>
-</defs>
-<rect x="6" y="6" width="528" height="83" rx="1" fill="url(#grid)" stroke="#c2d0da"/>
-<image href="trace.svg" x="6" y="6" width="528" height="84"/>
-<g class="connect"><path d="M132 90V119"/><path d="M408 90V119"/></g>
-<image href="short.png" x="6" y="123" width="251" height="67" preserveAspectRatio="none"/>
-<image href="long.png" x="283" y="123" width="251" height="67" preserveAspectRatio="none"/>
-<g class="cursor"><path d="M7 6V89" class="move-full"/><path d="M7 123V190" class="move-half"/><path d="M284 123V190" class="move-half"/></g>
-<path d="M6 190H257" stroke="#ac4618" stroke-width="2"/><path d="M283 190H534" stroke="#105e9a" stroke-width="2"/>
-<g class="capt"><text x="132" y="217" fill="#ac4618">4 ms window</text><text x="408" y="217" fill="#105e9a">16 ms window</text></g>
-<g class="connect"><path d="M132 229V239H190V255"/><path d="M408 229V239H350V255"/><path d="M270 288V317"/><path d="M84 375V406"/><path d="M160 431H187"/><path d="M350 431H377"/></g>
-<g id="stripes"></g>
-<rect x="6" y="320" width="528" height="55" rx="5" fill="#edf5fb" stroke="#6d9bbf"/>
-<text x="20" y="355" fill="#123759" font-size="20" font-weight="600">Oscillatory memory</text><g id="states"></g>
-<g fill="#f4f8fb" stroke="#6d9bbf"><rect x="6" y="409" width="153" height="44" rx="4"/><rect x="193" y="409" width="154" height="44" rx="4"/>
-<rect x="382" y="409" width="152" height="44" rx="4" fill="#edf7f5" stroke="#4a978b"/></g>
-<g fill="#105e9a" class="capt"><text x="82" y="438">Readout</text><text x="270" y="438">Pooling</text><text x="458" y="438" fill="#006e60">Classifier</text></g>
+<body>
+<svg id="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="paper" viewBox="0 0 24 24"><path fill="currentColor" d="M5 1h10l5 5v17H5z"/><path fill="#373737" d="M14 2v6h5M8 11h9v1.6H8zm0 4h9v1.6H8zm0 4h6v1H8z"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M4 3 20 21M18 3 5 20M5 8l13 14"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .6A11.6 11.6 0 0 0 8.34 23.2c.58.1.8-.25.8-.56v-2.18c-3.24.71-3.92-1.37-3.92-1.37-.53-1.36-1.3-1.72-1.3-1.72-1.05-.73.08-.71.08-.71 1.16.08 1.78 1.21 1.78 1.21 1.03 1.78 2.72 1.27 3.4.97.1-.75.4-1.26.74-1.55-2.6-.3-5.32-1.29-5.32-5.75 0-1.27.45-2.31 1.19-3.13-.12-.29-.51-1.48.12-3.09 0 0 .97-.31 3.2 1.2a11.6 11.6 0 0 1 5.82 0c2.22-1.5 3.2-1.2 3.2-1.2.62 1.61.23 2.8.11 3.09.75.82 1.2 1.86 1.2 3.13 0 4.47-2.74 5.45-5.34 5.74.42.36.79 1.06.79 2.14v3.22c0 .32.22.67.8.56A11.6 11.6 0 0 0 12 .6z"/></symbol>
+<symbol id="bars-icon" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="3.4" d="M5 20v-8m7 8V4m7 16V8"/></symbol>
+<symbol id="movie" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="currentColor"/><path fill="#373737" d="M10 8v8l6-4z"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path fill="currentColor" d="M4 6h7v7l-4 6H4l3-6H4zm10 0h7v7l-4 6h-3l3-6h-3z"/></symbol>
 </svg>
-<figcaption class="fine">The diagram uses a simulated vibration signal.</figcaption>
+<main>
+<header class="paper">
+<h1>When Labels Are Scarce</h1>
+<p class="subtitle">An Oscillatory State Space Model<br class="line"> for Vibration Diagnosis</p>
+<div class="authors"><a href="https://mainakmallick.github.io/">Mainak Mallick</a><a href="https://www.me.gatech.edu/faculty/choi">Seung-Kyum Choi</a></div>
+<div class="institution">Georgia Institute of Technology</div>
+<nav aria-label="Research resources">
+<a href="https://arxiv.org/pdf/2609.27411"><svg aria-hidden="true"><use href="#paper"/></svg>Paper</a>
+<a href="https://arxiv.org/abs/2609.27411"><svg aria-hidden="true"><use href="#archive"/></svg>arXiv</a>
+<a href="https://github.com/MainakMallick/DualRes"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+<a href="overview.mp4" download="DualRes.mp4"><svg aria-hidden="true"><use href="#movie"/></svg>Video</a>
+<a href="#results"><svg aria-hidden="true"><use href="#bars-icon"/></svg>Results</a>
+<a href="#bibtex"><svg aria-hidden="true"><use href="#quote"/></svg>BibTeX</a>
+</nav>
+</header>
+<figure class="film paper" id="video">
+<div class="screen">
+<video id="player" width="1600" height="900" preload="metadata" poster="wide.png" controls muted playsinline loop aria-label="DualRes architecture and the expanded 12-method MCC5 comparison">
+<source src="dualres.mp4?v=12" type="video/mp4" media="(max-width: 600px)">
+<source src="overview.mp4" type="video/mp4">
+<track src="captions.vtt?v=12" kind="captions" srclang="en" label="English">
+<a href="overview.mp4">Watch the DualRes video</a></video>
+<div class="toolbar" role="group" aria-label="Video controls" hidden>
+<button type="button" id="play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l14-9Z"/></svg></button>
+<span id="time">0:00</span>
+<input id="seek" type="range" min="0" max="85" step=".1" value="0" aria-label="Video position in seconds">
+<span id="end">1:25</span>
+<button type="button" id="sound" title="Unmute" aria-label="Unmute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h5l6-5v18l-6-5H2Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button type="button" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div></div>
+<figcaption>DualRes uses two time scales to detect faults from vibration. <a href="dualres.mp4?v=12" download="DualRes-portrait.mp4">Download the portrait video</a></figcaption>
 </figure>
+<section class="paper" id="abstract">
+<h2>Abstract</h2>
+<p>Machines produce large amounts of vibration data, but recordings of labelled faults are scarce. We introduce <strong>DualRes</strong>, a compact state space model for vibration diagnosis. It combines a short window that captures sudden changes with a longer window that separates nearby frequencies. The model aligns the two views in time. Its oscillatory memory learns how long to retain each pattern. The encoder has 39,528 parameters.</p>
+<p>We evaluated DualRes on six bearing datasets and the MCC5 gearbox benchmark. We kept training and test recordings separate and measured the duration of unique labelled data. In the expanded MCC5 comparison, DualRes achieved a mean macro-F1 of 47.75% with 6.144 labelled seconds per class. It led the next best method by 12.06 percentage points. Results varied across the bearing datasets.</p>
 </section>
-
-<section id="architecture" class="method"><div class="wrap">
-<div class="section-head"><h2>From vibration to prediction</h2><a class="time-link" data-watch="0" href="dualres.mp4"><svg aria-hidden="true"><use href="#play"/></svg> Play full video</a></div>
-<p class="lede">The encoder has 39,528 parameters. Follow one 0.512-second clip through the model.</p>
-<div class="chapters">
-<article><a href="dualres.mp4#t=10" data-watch="10"><span>01</span><span><svg aria-hidden="true"><use href="#play"/></svg> 00:10</span><h3>Align two views</h3></a>
-<p>Short windows capture rapid changes. Longer windows separate close frequencies. DualRes pairs windows with the same centre time and combines 32 features from each view.</p></article>
-<article><a href="dualres.mp4#t=32.5" data-watch="32.5"><span>02</span><span><svg aria-hidden="true"><use href="#play"/></svg> 00:32</span><h3>Update the memory</h3></a>
-<p>Each of the 64 channels has eight oscillators. The model learns a rotation angle for each oscillator. The current input controls how much of the previous state each channel retains.</p></article>
-<article><a href="dualres.mp4#t=42.5" data-watch="42.5"><span>03</span><span><svg aria-hidden="true"><use href="#play"/></svg> 00:42</span><h3>Classify the signal</h3></a>
-<p>A gate controls the memory output that the model adds to the original vector. DualRes averages each channel over 249 frames. A linear classifier then scores the clip.</p></article>
+<section id="architecture" class="wide">
+<h2>Model architecture</h2>
+<div class="examples">
+<figure>
+<a href="overview.mp4#t=10" class="clip" data-watch="10" aria-label="Play the two spectral views at 10 seconds">
+<svg viewBox="0 0 360 225" aria-hidden="true">
+<image href="trace.svg" x="15" y="10" width="330" height="58"/>
+<g fill="none" stroke="#8a9bab" stroke-width="1.5"><path d="M180 65v13H94v12m86-12h86v12"/><path d="M90 86l4 5 4-5m164 0 4 5 4-5"/></g>
+<image href="short.png" preserveAspectRatio="none" x="14" y="99" width="159" height="72"/><image href="long.png" preserveAspectRatio="none" x="187" y="99" width="159" height="72"/>
+<g stroke="#213749" stroke-width="1.8"><path d="M16 10V65" class="scan"/><path d="M15 99v72m173-72v72" class="scan small"/></g>
+<text x="94" y="199" fill="#ac4618">4 ms</text><text x="266" y="199" fill="#105e9a">16 ms</text>
+</svg></a>
+<figcaption><h3>Two spectral views</h3><p>DualRes pairs windows with the same centre time. Each view contributes 32 features to a single vector.</p></figcaption>
+</figure>
+<figure>
+<a href="overview.mp4#t=32.5" class="clip" data-watch="32.5" aria-label="Play the memory update at 32 seconds">
+<svg viewBox="0 0 360 225" aria-hidden="true">
+<g stroke="#c6d4de" stroke-width="1.2" fill="none"><circle cx="180" cy="102" r="82"/><circle cx="180" cy="102" r="55"/><circle cx="180" cy="102" r="27"/><path d="M98 102h164M180 20v164"/></g>
+<path d="M121 65A70 70 0 0 1 248 81" fill="none" stroke="#ac4618" stroke-width="1.4" stroke-dasharray="3,4"/>
+<g id="vectors"></g>
+<g font-size="15"><text x="74" y="210" fill="#ac4618">Retained</text><text x="180" y="210" fill="#105e9a">Input</text><text x="286" y="210" fill="#00746b">Updated</text></g></svg></a>
+<figcaption><h3>Oscillatory memory</h3><p>Each channel has eight oscillators. The model rotates the previous state, reduces its magnitude and adds new information.</p></figcaption>
+</figure>
+<figure>
+<a href="overview.mp4#t=50" class="clip" data-watch="50" aria-label="Play pooling and classification at 50 seconds">
+<svg viewBox="0 0 360 225" aria-hidden="true"><g id="features"></g><g stroke="#849bad" fill="none" stroke-width="1.5"><path d="M180 88v26m-5-5 5 6 5-6"/></g><path stroke="#92a7b8" d="M48 188H312"/><g id="classes"></g><text x="180" y="212" fill="#19476e" font-size="15">8 gearbox classes</text></svg></a>
+<figcaption><h3>Fault classification</h3><p>A gated readout combines the memory output with the original vector. The model averages 249 frames to classify a clip.</p></figcaption>
+</figure>
 </div>
-</div></section>
-<section id="results" class="wrap results">
-<div class="section-head"><h2>Gearbox benchmark</h2><a class="time-link" href="dualres.mp4#t=70" data-watch="70"><svg aria-hidden="true"><use href="#play"/></svg> Watch results</a></div>
-<p class="lede">The MCC5 test covers eight gearbox conditions. Training and test data come from separate recordings. Each training recording contributes four clips of 0.512 seconds.</p>
-<div class="controls"><div id="duration-label">Labelled seconds per class</div>
-<div class="duration" role="group" aria-labelledby="duration-label">
+<div class="animation"><span>The diagrams use a simulated signal and an example prediction.</span> <button class="motion" type="button" aria-controls="architecture">Pause animations</button></div>
+</section>
+<section id="results" class="paper">
+<h2>Gearbox benchmark</h2>
+<p>The MCC5 test covers eight gearbox conditions. Each training recording supplies four clips of 0.512 seconds each. We compare three and six recordings per class. The table shows recording-level macro-F1 scores for both training durations.</p>
+<p class="source-note">The video and table use the expanded 12-method comparison. The <a href="https://arxiv.org/abs/2609.27411v1">original arXiv version</a> compares nine methods.</p>
+<figure class="comparison">
+<table><caption>Mean macro-F1 (%) by labelled duration per class</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">6.144 s</th><th scope="col">12.288 s</th></tr></thead>
+<tbody id="all">
+<tr><th scope="row">DualRes</th><td>47.75 ± 7.61</td><td>52.41 ± 4.68</td></tr>
+<tr><th scope="row">MSCResNet</th><td>35.69 ± 3.83</td><td>40.87 ± 5.16</td></tr>
+<tr><th scope="row">MiniRocket</th><td>28.22 ± 0.18</td><td>38.36 ± 0.42</td></tr>
+<tr><th scope="row">TFN-STTF</th><td>26.40 ± 4.55</td><td>35.74 ± 5.27</td></tr>
+<tr><th scope="row">MambaSL</th><td>25.65 ± 2.82</td><td>27.18 ± 2.64</td></tr>
+<tr><th scope="row">Spectral–SVM</th><td>25.42</td><td>33.05</td></tr>
+<tr><th scope="row">Medformer</th><td>14.63 ± 3.15</td><td>18.42 ± 3.29</td></tr>
+<tr><th scope="row">iTransformer</th><td>10.79 ± 1.70</td><td>11.84 ± 2.16</td></tr>
+<tr><th scope="row">TSCMamba</th><td>10.27 ± 3.04</td><td>17.06 ± 3.48</td></tr>
+<tr><th scope="row">PatchTST</th><td>9.31 ± 0.83</td><td>17.06 ± 2.43</td></tr>
+<tr><th scope="row">Crossformer</th><td>8.12 ± 3.29</td><td>12.67 ± 3.04</td></tr>
+<tr><th scope="row">ModernTCN</th><td>6.48 ± 1.17</td><td>10.92 ± 2.18</td></tr>
+</tbody>
+</table>
+<figcaption>For each random seed, we averaged the two test folds. Values show the mean ± one sample standard deviation across five seeds. Spectral–SVM used one deterministic run per fold.</figcaption>
+</figure>
+<p>DualRes led MSCResNet by <strong>12.06 percentage points</strong> at 6.144 seconds per class and by <strong>11.54 points</strong> at 12.288 seconds. <a href="overview.mp4#t=70" data-watch="70">Watch the comparison</a>.</p>
+<details id="duration-test">
+<summary>Compare three methods across five training durations</summary>
+<div class="controls"><span id="duration-label">Labelled seconds per class</span><div class="duration" role="group" aria-labelledby="duration-label">
 <button aria-pressed="false">2.048</button><button aria-pressed="false">4.096</button><button aria-pressed="true">6.144</button><button aria-pressed="false">8.192</button><button aria-pressed="false">12.288</button>
 </div></div>
-<div class="benchmark-grid">
-<div class="chart"><div class="overline">Mean macro-F1 (%)</div>
 <div id="bars"></div>
 <div class="ticks" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span></div>
-<p class="fine">The lines show one standard deviation across five runs. Each run averages two test folds.</p>
-</div>
-<div class="finding" aria-live="polite"><span id="lead"></span><div class="unit">percentage points</div><p id="explain"></p></div>
-</div>
-<details><summary>All 12 methods at 6.144 seconds per class</summary>
-<table><caption>Recording-level results on MCC5</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1 (%)</th><th scope="col">Accuracy (%)</th></tr></thead><tbody id="all"></tbody></table>
-<p class="fine">Values show the mean and sample standard deviation over five runs. Spectral–SVM used one deterministic run per fold. See Tables 12 and 13 of the paper.</p>
+<p class="axis">Mean macro-F1 (%)</p>
+<p id="explain" aria-live="polite"></p>
+<p class="source-note">The error bars show one standard deviation across five runs.</p>
 </details>
-<p class="scope">These results apply to the MCC5 gearbox benchmark. Performance varied across the six bearing datasets. The best choice of model also depended on the task.</p>
 </section>
+<section class="paper" id="bibtex">
+<h2>BibTeX</h2>
+<div class="citation">
+<button id="copy" type="button" aria-live="polite">Copy</button>
+<pre><code id="entry">@misc{mallick2026whenlabels,
+  title  = {When Labels Are Scarce: An Oscillatory State Space Model
+            for Vibration Diagnosis},
+  author = {Mainak Mallick and Seung-Kyum Choi},
+  year   = {2026},
+  eprint = {2609.27411},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url    = {https://arxiv.org/abs/2609.27411}
+}</code></pre>
+</div></section>
 </main>
-<footer><div class="wrap"><strong>DualRes</strong><span>The repository hosts the project page and video. The research code will follow.</span><a href="https://github.com/MainakMallick/DualRes">GitHub ↗</a></div></footer>
-<dialog aria-labelledby="video-title" id="film">
-<div class="filmhead"><strong id="video-title">Inside DualRes</strong><button class="close" type="button" aria-label="Close video">×</button></div>
-<video preload="none" playsinline controls poster="cover.png" width="1080" height="1350" src="dualres.mp4"><track src="captions.vtt" kind="captions" srclang="en" label="English"></video>
-<a class="download" download="Inside-DualRes.mp4" href="dualres.mp4">Download MP4 ↓</a>
-</dialog>
+<footer class="paper">The <a href="https://github.com/MainakMallick/DualRes">GitHub repository</a> hosts this page and the videos. The research code will follow.<br>Page layout inspired by <a href="https://mobile-aloha.github.io/">Mobile ALOHA</a>.</footer>
 </body>
 </html>

@@ -6,44 +6,134 @@ const svgNode = (parent, tag, attrs) => {
   parent.appendChild(el);
   return el;
 };
-for (let i = 0; i < 64; ++i) {
-  const r = svgNode(get('stripes'),'rect',{x:59+i*6.62,y:260,width:5.54,height:26,rx:1.2,fill:i<32?'#ac4618':'#105e9a'});
-  r.style.setProperty('--delay',(-.125*i-.9*Math.sin(i*1.2))+'s');
-}
-for(let i=0;i<8;++i){
-  const g=svgNode(get('states'),'g',{transform:'translate('+(235+39*i)+' 347.5)'});
-  svgNode(g,'circle',{r:16,stroke:'#7596b2','stroke-width':1.3,fill:'white'});
-  const face=svgNode(g,'g',{transform:'rotate('+(i*67+24)+')'});
-  const arm=svgNode(face,'g',{class:'arm'});
-  arm.style.setProperty('--duration',(6.5-i*.65)+'s');
-  svgNode(arm,'path',{d:'M0 0V-9',stroke:'#105e9a','stroke-width':2.4});
-  svgNode(arm,'path',{d:'M0-13L3.5-6H-3.5Z',fill:'#105e9a'});
-  svgNode(g,'circle',{r:2.1,fill:'#112e49'});
-}
-const toggle = document.querySelector('.motion');
-function setMotion(run) {
-  get('model').classList.toggle('still',!run);
-  toggle.title = (run?'Pause':'Play')+' animation';
-  toggle.setAttribute('aria-label',toggle.title);
-  toggle.firstElementChild.textContent=run?'Ⅱ':'▶';
-}
-setMotion(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-toggle.addEventListener('click',()=>setMotion(get('model').classList.contains('still')));
 
-const film=get('film'), video=film.querySelector('video');
-document.querySelectorAll('[data-watch]').forEach(link => link.addEventListener('click',e=>{
-  if (!film.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const video = get('player');
+if (matchMedia('(max-width: 600px)').matches) video.poster='cover.png';
+function sizeVideo(){
+  if (!video.videoWidth) return;
+  video.style.aspectRatio = video.videoWidth+' / '+video.videoHeight;
+  video.parentElement.style.maxWidth = video.videoHeight>video.videoWidth?'440px':'none';
+}
+video.addEventListener('loadedmetadata',sizeVideo);
+sizeVideo();
+
+// Keep playback controls outside the frame so they never obscure the narration.
+const screenEl=video.parentElement, seek=get('seek'), play=get('play'), sound=get('sound'), full=get('full');
+function clock(t){
+  return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+}
+function label(button,text){
+  button.title=text;
+  button.setAttribute('aria-label',text);
+}
+function updateControls(){
+  label(play,video.paused?'Play':'Pause');
+  play.querySelector('path').setAttribute('d',video.paused?'M6 3v18l14-9Z':'M5 4h5v16H5zm9 0h5v16h-5z');
+  label(sound,video.muted?'Unmute':'Mute');
+  get('waves').setAttribute('d',video.muted?'m16 9 6 6m0-6-6 6':'M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14');
+  get('time').textContent=clock(video.currentTime);
+  seek.value=video.currentTime;
+  seek.setAttribute('aria-valuetext',clock(video.currentTime)+' of '+get('end').textContent);
+  label(full,document.fullscreenElement?'Exit full screen':'Full screen');
+}
+function playPause(){
+  if(video.paused) video.play().catch(()=>{});
+  else video.pause();
+}
+play.onclick=playPause;
+video.onclick=playPause;
+sound.onclick=()=>{video.muted=!video.muted;};
+seek.oninput=()=>{ video.currentTime=Number(seek.value); };
+full.onclick=async()=>{
+  if(document.fullscreenElement) await document.exitFullscreen();
+  else if(screenEl.requestFullscreen && document.fullscreenEnabled) await screenEl.requestFullscreen();
+  else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+};
+if(!document.fullscreenEnabled && !video.webkitEnterFullscreen) full.style.display='none';
+document.addEventListener('fullscreenchange',updateControls);
+for(const name of ['volumechange','pause','play','timeupdate','seeked']) video.addEventListener(name,updateControls);
+video.tabIndex=0;
+video.addEventListener('keydown',e=>{
+  if(e.key===' ' || e.key==='Enter') playPause();
+  else if(e.key==='ArrowRight') video.currentTime=Math.min(85,video.currentTime+5);
+  else if(e.key==='ArrowLeft') video.currentTime=Math.max(0,video.currentTime-5);
+  else if(e.key.toLowerCase()==='m') sound.click();
+  else if(e.key.toLowerCase()==='f') full.click();
+  else return;
   e.preventDefault();
-  film.showModal();
-  video.currentTime=Math.max(0,Number(link.dataset.watch)-.31);
+});
+video.controls=false;
+screenEl.classList.add('ready');
+screenEl.querySelector('.toolbar').hidden=false;
+updateControls();
+
+if (!reduce.matches) video.play().catch(()=>{});
+document.querySelectorAll('[data-watch]').forEach(link=>link.addEventListener('click',e=>{
+  if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault();
+  video.scrollIntoView({block:'center'});
+  video.focus({preventScroll:true});
+  video.currentTime = Number(link.dataset.watch)-.25;
+  video.muted=false;
   video.play().catch(()=>{});
 }));
-film.querySelector('.close').onclick=()=>film.close();
-film.addEventListener('click',e=>{
-  const r=film.getBoundingClientRect();
-  if(e.target===film && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)) film.close();
+
+// A channel strip for each of five example frames and an illustrative prediction.
+for(let y=0;y<5;y++) for(let x=0;x<64;x++){
+  const cell=svgNode(get('features'),'rect',{x:23+x*4.92,y:12+y*14,width:4.1,height:12.4,
+    fill:x<32?'#ac4618':'#105e9a'});
+  cell.style.setProperty('--delay',(-.21*x-.38*y-1.7*Math.sin(2.7*x+.82*y))+'s');
+}
+[11,24,61,22,36,17,9,14].forEach((h,i)=>{
+  svgNode(get('classes'),'rect',{x:54+33*i,y:188-h,height:h,width:21,rx:1.5,fill:i===2?'#ac4618':'#105e9a'});
 });
-film.addEventListener('close',()=>video.pause());
+
+// Rotate the previous state, attenuate it, add the input and show the sum.
+const arms=['#ac4618','#105e9a','#00746b'].map(fill=>svgNode(get('vectors'),'path',{fill}));
+svgNode(get('vectors'),'circle',{cx:180,cy:102,r:3.5,fill:'#19364c'});
+function arrow(node,x,y,dx,dy,opacity){
+  const d=Math.hypot(dx,dy),shaft=Math.max(0,d-10);
+  node.setAttribute('opacity',d<4?0:opacity);
+  node.setAttribute('transform','translate('+x+' '+y+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')');
+  node.setAttribute('d','M0 -1.9H'+shaft+'v-3L'+d+' 0 '+shaft+' 4.9V1.9H0Z');
+}
+function draw(t) {
+  function ease(a,b){
+    const p=Math.max(0,Math.min(1,(t-a)/(b-a)));
+    return p*p*(3-2*p);
+  }
+  const theta=-2.58+2.28*ease(.28,1.94);
+  const length=70-27*ease(2.05,3);
+  const x=length*Math.cos(theta),y=length*Math.sin(theta);
+  const input=ease(3,4.1),sum=ease(4.1,4.85);
+  const opacity=1-ease(5.65,6);
+  arrow(arms[0],180,102,x,y,opacity*(.35+.65*ease(0,.24)));
+  arrow(arms[1],180+x,102+y,-10*input,-39*input,opacity*input);
+  arrow(arms[2],180,102,(x-10)*sum,(y-39)*sum,opacity*sum);
+}
+const toggle=document.querySelector('.motion');
+let phase=reduce.matches?5:0,last=0,frame;
+function animate(time){
+  if(last) phase=(phase+Math.min(time-last,70)/1000)%6;
+  last=time;
+  draw(phase);
+  frame=requestAnimationFrame(animate);
+}
+function setMotion(run){
+  cancelAnimationFrame(frame);
+  get('architecture').classList.toggle('still',!run);
+  toggle.textContent=run?'Pause animations':'Play animations';
+  last=0;
+  draw(phase);
+  if(run) frame=requestAnimationFrame(animate);
+}
+setMotion(!reduce.matches);
+toggle.addEventListener('click',()=>setMotion(get('architecture').classList.contains('still')));
+reduce.addEventListener('change',e=>{
+  if(e.matches) { phase=5; video.pause(); }
+  setMotion(!e.matches);
+});
 
 // Table 2. Columns correspond to 2.048, 4.096, 6.144, 8.192 and 12.288 s/class.
 const methods=[
@@ -74,32 +164,29 @@ function updateResults(k){
     row.setAttribute('role','group');
   });
   const [a,b]=methods.slice().sort((a,b)=>b.f[k]-a.f[k]);
-  get('lead').textContent='+'+(a.f[k]-b.f[k]).toFixed(2);
-  get('lead').style.color=a.color;
-  const rec=[1,2,3,4,6][k];
-  get('explain').textContent=a.name+' led '+b.name+' at '+buttons[k].textContent+' seconds per class. Each class contributed '+rec+(rec===1?' recording.':' recordings.');
+
+  const delta=(a.f[k]-b.f[k]).toFixed(2);
+  get('explain').textContent='At '+buttons[k].textContent+' seconds per class, '+a.name+' led '+b.name+' by '+delta+' percentage points.';
 }
 buttons.forEach((b,k)=>b.addEventListener('click',()=>updateResults(k)));
 updateResults(2);
 
-// Table 12. The primary comparison contains all twelve models.
-const scores=[
- ['DualRes','47.75 ± 7.61','50.67 ± 4.88'],
- ['MSCResNet','35.69 ± 3.83','46.17 ± 3.45'],
- ['MiniRocket','28.22 ± 0.18','30.42 ± 0.00'],
- ['TFN-STTF','26.40 ± 4.55','29.33 ± 3.43'],
- ['MambaSL','25.65 ± 2.82','30.42 ± 2.84'],
- ['Spectral–SVM','25.42','30.00'],
- ['Medformer','14.63 ± 3.15','19.25 ± 4.19'],
- ['iTransformer','10.79 ± 1.70','14.67 ± 1.04'],
- ['TSCMamba','10.27 ± 3.04','14.33 ± 1.09'],
- ['PatchTST','9.31 ± 0.83','15.33 ± 1.00'],
- ['Crossformer','8.12 ± 3.29','15.17 ± 2.33'],
- ['ModernTCN','6.48 ± 1.17','14.50 ± 1.30']
-];
-for(const row of scores){
-  const tr=get('all').insertRow();
-  const th=document.createElement('th');
-  th.scope='row';th.textContent=row[0];tr.appendChild(th);
-  tr.insertCell().textContent=row[1];tr.insertCell().textContent=row[2];
-}
+// Both columns of Table 13 use a common zero-to-60 scale.
+Array.from(get('all').rows).forEach((tr,i)=>{
+  tr.style.setProperty('--hue',methods[i]?.color || '#607f98');
+  tr.querySelectorAll('td').forEach(td=>td.style.setProperty('--value',parseFloat(td.textContent)/60*100+'%'));
+});
+const copy=get('copy');
+copy.addEventListener('click',async()=>{
+  try {
+    await navigator.clipboard.writeText(get('entry').textContent);
+    copy.textContent='Copied';
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(get('entry'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    copy.textContent='Selected';
+  }
+  setTimeout(()=>copy.textContent='Copy',2200);
+});

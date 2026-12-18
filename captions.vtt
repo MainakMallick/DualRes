@@ -73,12 +73,12 @@ It averages clip probabilities to classify the recording.
 Two time scales and one oscillatory memory turn vibration into a prediction.
 
 19
-00:01:10.080 --> 00:01:15.039
-On the gearbox benchmark, DualRes led at four of the five training durations shown here.
+00:01:10.080 --> 00:01:14.709
+The gearbox test compared twelve methods with about twelve labelled seconds per class.
 
 20
-00:01:16.350 --> 00:01:20.261
-With about six labelled seconds per class, DualRes ranked first.
+00:01:16.350 --> 00:01:19.546
+With half the training data, DualRes still ranked first.
 
 21
 00:01:20.600 --> 00:01:24.729
