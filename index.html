@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DualRes combines two spectral views and oscillatory memory to identify machine faults from vibration. Watch the architecture animation and explore the gearbox benchmark.">
+<meta property="og:title" content="DualRes · When Labels Are Scarce">
+<meta property="og:description" content="An oscillatory state space model for vibration diagnosis. Explore the architecture and the MCC5 results.">
+<meta property="og:image" content="https://mainakmallick.github.io/DualRes/cover.png">
+<meta property="og:url" content="https://mainakmallick.github.io/DualRes/">
+<meta name="theme-color" content="#f8fafc">
+<title>DualRes | When Labels Are Scarce</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="page.js"></script>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true"><symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8 Q6 3 7.7 4 L20 11 Q21.7 12 20 13 L7.7 20 Q6 21 6 19.2Z" fill="currentColor"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
+<header><div class="wrap nav">
+<a href="#top" class="brand"><img alt="" width="44" height="38" src="mark.svg">DualRes</a>
+<nav aria-label="Main"><a href="#architecture">Architecture</a><a href="#results">Benchmarks</a><a class="gh" href="https://github.com/MainakMallick/DualRes">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a></nav>
+</div></header>
+<main>
+<section class="wrap hero" aria-labelledby="title">
+<div class="intro">
+<h1 id="title">When Labels<br>Are Scarce</h1>
+<p class="subtitle">An Oscillatory State Space Model for Vibration Diagnosis</p>
+<p class="summary">A short vibration signal can contain both a sudden impact and two closely spaced frequencies. DualRes uses two time scales to detect these patterns and learns how long to retain them.</p>
+<div class="actions"><a class="primary" href="dualres.mp4" data-watch="0"><svg aria-hidden="true"><use href="#play"/></svg>Watch video <span>1:25</span></a>
+<a class="second" href="#results">Explore results <span aria-hidden="true">↓</span></a></div>
+</div>
+<figure id="model">
+<div class="fig-header"><div class="overline" id="diagram-title">DualRes architecture</div>
+<button type="button" class="motion" aria-controls="art" aria-label="Pause animation" title="Pause animation"><span aria-hidden="true">Ⅱ</span></button></div>
+<svg id="art" aria-labelledby="diagram-title desc" viewBox="0 0 540 460" role="img">
+<desc id="desc">A simulated vibration clip enters two spectral analysis paths. DualRes combines 32 features from each path, updates eight states per channel, and uses a gated readout, pooling and classification.</desc>
+<defs>
+<pattern id="grid" width="32" height="20" patternUnits="userSpaceOnUse"><path d="M32 0H0V20" fill="none" stroke="#cfdae4" stroke-width="1.1"/></pattern>
+<marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#56748d"/></marker>
+</defs>
+<rect x="6" y="6" width="528" height="83" rx="1" fill="url(#grid)" stroke="#c2d0da"/>
+<image href="trace.svg" x="6" y="6" width="528" height="84"/>
+<g class="connect"><path d="M132 90V119"/><path d="M408 90V119"/></g>
+<image href="short.png" x="6" y="123" width="251" height="67" preserveAspectRatio="none"/>
+<image href="long.png" x="283" y="123" width="251" height="67" preserveAspectRatio="none"/>
+<g class="cursor"><path d="M7 6V89" class="move-full"/><path d="M7 123V190" class="move-half"/><path d="M284 123V190" class="move-half"/></g>
+<path d="M6 190H257" stroke="#ac4618" stroke-width="2"/><path d="M283 190H534" stroke="#105e9a" stroke-width="2"/>
+<g class="capt"><text x="132" y="217" fill="#ac4618">4 ms window</text><text x="408" y="217" fill="#105e9a">16 ms window</text></g>
+<g class="connect"><path d="M132 229V239H190V255"/><path d="M408 229V239H350V255"/><path d="M270 288V317"/><path d="M84 375V406"/><path d="M160 431H187"/><path d="M350 431H377"/></g>
+<g id="stripes"></g>
+<rect x="6" y="320" width="528" height="55" rx="5" fill="#edf5fb" stroke="#6d9bbf"/>
+<text x="20" y="355" fill="#123759" font-size="20" font-weight="600">Oscillatory memory</text><g id="states"></g>
+<g fill="#f4f8fb" stroke="#6d9bbf"><rect x="6" y="409" width="153" height="44" rx="4"/><rect x="193" y="409" width="154" height="44" rx="4"/>
+<rect x="382" y="409" width="152" height="44" rx="4" fill="#edf7f5" stroke="#4a978b"/></g>
+<g fill="#105e9a" class="capt"><text x="82" y="438">Readout</text><text x="270" y="438">Pooling</text><text x="458" y="438" fill="#006e60">Classifier</text></g>
+</svg>
+<figcaption class="fine">The diagram uses a simulated vibration signal.</figcaption>
+</figure>
+</section>
+
+<section id="architecture" class="method"><div class="wrap">
+<div class="section-head"><h2>From vibration to prediction</h2><a class="time-link" data-watch="0" href="dualres.mp4"><svg aria-hidden="true"><use href="#play"/></svg> Play full video</a></div>
+<p class="lede">The encoder has 39,528 parameters. Follow one 0.512-second clip through the model.</p>
+<div class="chapters">
+<article><a href="dualres.mp4#t=10" data-watch="10"><span>01</span><span><svg aria-hidden="true"><use href="#play"/></svg> 00:10</span><h3>Align two views</h3></a>
+<p>Short windows capture rapid changes. Longer windows separate close frequencies. DualRes pairs windows with the same centre time and combines 32 features from each view.</p></article>
+<article><a href="dualres.mp4#t=32.5" data-watch="32.5"><span>02</span><span><svg aria-hidden="true"><use href="#play"/></svg> 00:32</span><h3>Update the memory</h3></a>
+<p>Each of the 64 channels has eight oscillators. The model learns a rotation angle for each oscillator. The current input controls how much of the previous state each channel retains.</p></article>
+<article><a href="dualres.mp4#t=42.5" data-watch="42.5"><span>03</span><span><svg aria-hidden="true"><use href="#play"/></svg> 00:42</span><h3>Classify the signal</h3></a>
+<p>A gate controls the memory output that the model adds to the original vector. DualRes averages each channel over 249 frames. A linear classifier then scores the clip.</p></article>
+</div>
+</div></section>
+<section id="results" class="wrap results">
+<div class="section-head"><h2>Gearbox benchmark</h2><a class="time-link" href="dualres.mp4#t=70" data-watch="70"><svg aria-hidden="true"><use href="#play"/></svg> Watch results</a></div>
+<p class="lede">The MCC5 test covers eight gearbox conditions. Training and test data come from separate recordings. Each training recording contributes four clips of 0.512 seconds.</p>
+<div class="controls"><div id="duration-label">Labelled seconds per class</div>
+<div class="duration" role="group" aria-labelledby="duration-label">
+<button aria-pressed="false">2.048</button><button aria-pressed="false">4.096</button><button aria-pressed="true">6.144</button><button aria-pressed="false">8.192</button><button aria-pressed="false">12.288</button>
+</div></div>
+<div class="benchmark-grid">
+<div class="chart"><div class="overline">Mean macro-F1 (%)</div>
+<div id="bars"></div>
+<div class="ticks" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span></div>
+<p class="fine">The lines show one standard deviation across five runs. Each run averages two test folds.</p>
+</div>
+<div class="finding" aria-live="polite"><span id="lead"></span><div class="unit">percentage points</div><p id="explain"></p></div>
+</div>
+<details><summary>All 12 methods at 6.144 seconds per class</summary>
+<table><caption>Recording-level results on MCC5</caption><thead><tr><th scope="col">Method</th><th scope="col">Macro-F1 (%)</th><th scope="col">Accuracy (%)</th></tr></thead><tbody id="all"></tbody></table>
+<p class="fine">Values show the mean and sample standard deviation over five runs. Spectral–SVM used one deterministic run per fold. See Tables 12 and 13 of the paper.</p>
+</details>
+<p class="scope">These results apply to the MCC5 gearbox benchmark. Performance varied across the six bearing datasets. The best choice of model also depended on the task.</p>
+</section>
+</main>
+<footer><div class="wrap"><strong>DualRes</strong><span>The repository hosts the project page and video. The research code will follow.</span><a href="https://github.com/MainakMallick/DualRes">GitHub ↗</a></div></footer>
+<dialog aria-labelledby="video-title" id="film">
+<div class="filmhead"><strong id="video-title">Inside DualRes</strong><button class="close" type="button" aria-label="Close video">×</button></div>
+<video preload="none" playsinline controls poster="cover.png" width="1080" height="1350" src="dualres.mp4"><track src="captions.vtt" kind="captions" srclang="en" label="English"></video>
+<a class="download" download="Inside-DualRes.mp4" href="dualres.mp4">Download MP4 ↓</a>
+</dialog>
+</body>
+</html>
